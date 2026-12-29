@@ -1,0 +1,39 @@
+# Quarto caches and rendered output (including generated RFI PDFs)
+.quarto/
+_output/
+*_cache/
+
+# Generated LaTeX files from the RFI's index.qmd
+/rfi_*/index.tex
+/rfi_*/index.aux
+/rfi_*/index.log
+/rfi_*/index.out
+/rfi_*/index.toc
+/rfi_*/index.fls
+/rfi_*/index.fdb_latexmk
+/rfi_*/index.synctex.gz
+
+# Temporary review images and working copies
+/.review_temp/
+
+# Python bytecode and local virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Office lock files and editor temporary files
+~$*
+.~lock.*#
+*.swp
+*.swo
+*~
+
+# Operating-system metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Keep supplied PDFs, spreadsheets, Word documents, project notes,
+# Quarto/Python sources, and analysis CSV/JSON files under version control.
+# Final PDFs intended for version control can be stored outside _output/.
