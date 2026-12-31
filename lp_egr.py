@@ -109,8 +109,10 @@ class Mixer:
               egr_c, egr_fraction, lam=1., inlet_pa=None, egr_pa=None,
               fuel=G17_FUEL, rich_co_fraction=None, rh_basis='water',
               phase_correct=True):
-        """Return one dict per preheat rise (K). EGR mass fraction excludes fuel:
-        m_egr/(m_egr + m_moist_fresh_air). inlet_pa defaults to station pressure,
+        """Return one dict per preheat rise (K). EGR fraction is on a total inlet mass basis:
+        m_egr/(m_moist_fresh_air + m_fuel + m_egr). All mass_*_g fields are
+        grams per mole of fresh fuel. AFR and lambda exclude recirculated gas.
+        inlet_pa defaults to station pressure,
         egr_pa to inlet_pa. rh_basis='ice' applies below freezing only.
         margin_c = hypothetical all-vapor T minus initial water dew point.
         inlet_c includes liquid condensation if predicted and resolved.
@@ -128,7 +130,12 @@ class Mixer:
         b = balance(fuel,air,lam=lam,rich_co_fraction=rich_co_fraction)
         na = b['air_mol_per_mol_fuel']
         ma = na*b['mw_air']  # grams per mole fresh fuel
-        me = ma*egr_fraction/(1-egr_fraction)
+        mf = b['mw_fuel']  # one mole of fresh fuel, including diluents
+        me = (ma + mf) * egr_fraction / (1 - egr_fraction)
+        total_g = ma + mf + me
+        actual_fraction = me / total_g
+        if not math.isclose(actual_fraction, egr_fraction, rel_tol=1e-9, abs_tol=1e-12):
+            raise ArithmeticError('EGR fraction inconsistent with inlet stream masses')
         exhaust = {}
         egr_margin = None
         if me:
@@ -146,7 +153,6 @@ class Mixer:
         mix = {k:a.get(k,0)+fuel.get(k,0)+e.get(k,0) for k in set(a)|set(fuel)|set(e)}
         nw = mix['H2O']
         nt = math.fsum(mix.values())
-        total_g = ma + me + b['mw_fuel']
         dew = self._dew(p*nw/nt)
         ha, hm = self._gas(a), self._gas(mix)
         fixed = self._gas(fuel)(fuel_c) + (self._gas(e)(egr_c) if me else 0.)
@@ -175,12 +181,33 @@ class Mixer:
                         tin = root(residual,low,dew)
                         grams = 1000*liquid(tin)*18.015268/total_g
                         status = 'liquid_equilibrium'
-            rows.append(dict(preheat_c=rise,air_c=ta,vapor_only_c=tv,
-                             dew_point_c=dew,margin_c=margin,inlet_c=tin,
-                             condensate_g_per_kg=grams,status=status,
-                             egr_margin_c=egr_margin,air_water_x=air['H2O'],
-                             mix_water_x=nw/nt,inlet_pa=p,
-                             heat_kj_per_kg_air=(ha(ta)-ha(ambient_c))/ma))
+            rows.append(dict(
+                preheat_c=rise,
+                air_c=ta,
+                vapor_only_c=tv,
+                dew_point_c=dew,
+                margin_c=margin,
+                inlet_c=tin,
+                condensate_g_per_kg=grams,
+                status=status,
+                egr_margin_c=egr_margin,
+                air_water_x=air['H2O'],
+                mix_water_x=nw/nt,
+                inlet_pa=p,
+                heat_kj_per_kg_air=(ha(ta)-ha(ambient_c))/ma,
+                # Inlet stream masses in g per mol of fresh fuel
+                mass_air_g=ma,
+                mass_fuel_g=mf,
+                mass_egr_g=me,
+                mass_total_g=total_g,
+                egr_fraction_actual=actual_fraction,
+                afr=b['afr'],
+                afr_st=b['afr_st'],
+                lam=b['lam'],
+                mw_air=b['mw_air'],
+                mw_fuel=b['mw_fuel'],
+                mw_exhaust=b['mw_exhaust'],
+            ))
         return rows
 
 
