@@ -164,5 +164,5 @@ if __name__ == '__main__':
     # water = RefpropWater()
     # air = water.air(temp_c=25, rh=0.30, pressure_pa=100000)
     air = moist_air(rh=.30, pressure_pa=100000, psat_pa=3169.929338872039)
-    result = balance(G17_FUEL, air, lam=1.05)
+    result = balance(G17_FUEL, air, lam=1.000001)
     pprint(result)

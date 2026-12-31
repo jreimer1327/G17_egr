@@ -2,6 +2,19 @@
 
 Use [g17_stoich.py](g17_stoich.py) to calculate wet exhaust composition. Use [lp_egr.py](lp_egr.py) to mix that recirculated gas with preheated fresh air and unburned natural gas just upstream of the compressor.
 
+For a diagram-based introduction, read [WALKTHROUGH.md](WALKTHROUGH.md).
+The owner-selected working boundary ignores dropout-pot separation: all air,
+fuel and EGR mass reaches a common mixing point immediately before the
+compressor. The current implementation supports this boundary only when the
+incoming streams contain no liquid. Already-condensing EGR is rejected; it
+requires a vapor/liquid inlet energy balance with no credited water removal.
+
+For the current study, the owner expects EGR outlet temperature to remain well
+above its own all-vapor dew point at EGR pressure. Retain that rejection check;
+cooler-generated liquid, dropout-pot separation and mist carryover are outside
+scope. Condensation caused by mixing the initially gaseous streams remains
+part of the model. This operating expectation is not a measured calibration.
+
 **For preheater sizing, plot `margin_c` against `preheat_c`.** For compressor inlet temperature, read `inlet_c` together with `status`. Negative margin measures the initial tendency to condense. Condensation releases heat and changes the gas composition, so the corrected inlet temperature can exceed the all-vapor estimate.
 
 ## Run the examples
@@ -247,9 +260,9 @@ The solver brackets the root from $\max(0.011, T_v)$ in °C to $T_{dew}$. If no 
 
 ## 5. Reproducibility and limits
 
-The standalone stoichiometry example gives `afr_st` ≈ 16.390588 and wet H₂O ≈ 0.18453285 at lambda 1.05. The mixer example is a separate illustrative operating point. For the 0 °C example above, a 15% total-inlet EGR fraction gives 289.5708 g air, 17.7087 g fuel and 54.2258 g EGR per mole of fresh fuel. The check is 54.2258 / 361.5053 ≈ 0.1500.
+The lambda 1.05 stoichiometry example above gives `afr_st` ≈ 16.390588 and wet H₂O ≈ 0.18453285. The owner's original workbook uses lambda ≈ 1.000001 and wet H₂O ≈ 0.192459628; the local standalone script currently uses that near-stoichiometric lambda. Tests cover both cases explicitly. The mixer example is a separate illustrative operating point. For the 0 °C example above, a 15% total-inlet EGR fraction gives 289.5708 g air, 17.7087 g fuel and 54.2258 g EGR per mole of fresh fuel. The check is 54.2258 / 361.5053 ≈ 0.1500.
 
-An independent run with CoolProp 8.2.0 supplying the properties gave the following comparison points. Verify the installed REFPROP DLL separately.
+An earlier independent run with CoolProp 8.2.0 supplying the properties gave the following comparison points. A live REFPROP 10.0 run on 2026-12-31 reproduced these rounded results; see [VALIDATION.md](VALIDATION.md) for the installed-DLL checks and test scope.
 
 | Preheat (K) | All-vapor (°C) | Initial dew point (°C) | Margin (K) | Corrected inlet (°C) | Liquid (g/kg) |
 |---:|---:|---:|---:|---:|---:|
@@ -257,6 +270,72 @@ An independent run with CoolProp 8.2.0 supplying the properties gave the followi
 | 15 | 25.54 | 22.96 | +2.57 | 25.54 | 0 |
 
 This is a steady, adiabatic, homogeneous gas mixing model. It neglects real-gas departures, changes in kinetic energy, wall heat transfer, local mixing trajectories, droplet transport, ice formation and finite-rate chemistry. A positive bulk margin alone cannot rule out local condensation. See [AGENTS.md](AGENTS.md) for the historical weather study and remaining checks.
+
+## 6. Fuel / RH / EGR sensitivity study
+
+Run `.\.venv\Scripts\python.exe lp_egr_sensitivity1.py` for the requested
+24-case study: original `G17_FUEL` versus pure methane, ambient RH 5% versus
+95%, and EGR mass fractions 0%, 5%, 10%, 15%, 20%, 25% on the total inlet basis.
+Ambient, EGR and mixer pressures are all 84,270 Pa absolute. Ambient and fuel
+temperatures are 0 °C and EGR temperature is 83 °C. Lambda is held at 1.0;
+fresh-air preheat uses the existing 0–30 K range in 1 K increments. Ambient RH
+sets the original water inventory, which stays fixed through each preheat sweep.
+
+The script reuses one `Mixer`, runs serially, and uses `phase_correct=False` to
+compare the **all-vapor** temperature, initial mixed dew point and margin.
+It preserves the upstream-condensing EGR exception. Negative-margin rows have
+status `condensation_screen_only` with missing corrected inlet and liquid
+fields; those missing values are not zero condensation. No production mixer
+equations are changed, and importing this driver does not execute the study.
+
+Outputs are written beside the script by default; `--output-dir` changes the
+destination and `--refprop-path` overrides the configured property directory.
+Rerunning replaces these sensitivity outputs, leaving `lp_egr_sweep.*` intact:
+
+- `lp_egr_sensitivity1.csv`: 744 rows, all original sweep fields plus input
+  metadata (`fuel_name`, JSON `fuel_mole_fractions`, `rh`, requested
+  `egr_fraction`, `ambient_c`, `fuel_c`, `egr_c`, `pressure_pa`, `egr_pa`,
+  `rh_basis`, `phase_correct`, `refprop_version`). Pressure, lambda and stream
+  mass fields retain the conventions above.
+- `lp_egr_sensitivity1_summary.csv`: 24 cases with dew point, EGR margin,
+  all-vapor temperatures and margins at 0, 15 and 30 K preheat, and
+  `first_nonnegative_margin_preheat_c`. This is the first passing **1 K grid
+  setting**, not an exact minimum or a selected design margin. A missing
+  setting is labeled `not_reached_within_30_K`.
+- `lp_egr_sensitivity1_differences.csv`: paired RH95-minus-RH5 and
+  methane-minus-G17 changes in all-vapor temperature and dew point, at each
+  EGR/preheat setting. Temperature differences are numerically K or °C.
+- `lp_egr_sensitivity1.png`: four fuel/RH panels, with EGR identified by color;
+  solid lines show all-vapor temperature and dotted lines show initial dew point.
+- `lp_egr_sensitivity1_margin.png`: corresponding condensation-margin curves.
+- `lp_egr_sensitivity1_differences.png`: magnified all-vapor temperature effects
+  of RH and fuel; each panel uses its own vertical scale.
+
+The REFPROP 10.0 run on 2026-12-31 found RH-induced all-vapor changes of
+-0.00343 to +0.02257 K, and methane-minus-G17 changes of -0.01443 to 0 K over
+this grid. These small modeled differences are not established measurement
+accuracy. Dew point changes are larger: RH95-minus-RH5 ranges from +1.94389
+to +34.23978 K (the largest shift is at zero EGR); methane-minus-G17 ranges
+from -0.05324 to +0.32967 K. All cases reach a nonnegative bulk margin by
+15 K on the sampled grid. No droplet-impact guarantee or design margin is
+inferred from that crossing.
+
+## 7. Candidate preheat strategy
+
+The owner proposed a provisional 5 K bulk margin, 99% ambient RH, pure methane
+and 25% EGR for preheat as a function of ambient temperature. See
+[PREHEAT_STRATEGY.md](PREHEAT_STRATEGY.md) for the initial REFPROP check, its
+fixed operating inputs and illustrative ambient checkpoints. At 0 °C ambient,
+84.27 kPa, 0 °C fuel, 83 °C EGR and lambda 1, the 25% EGR case needs about
+22.35 K preheat. The initial mixed dew point is 31.0792 °C and the targeted
+all-vapor temperature is 36.0792 °C.
+
+25% EGR is not a universal worst case across the 0–25% range because EGR
+supplies both water and heat. If the strategy must cover that range, select
+the greatest required rise over EGR at each ambient temperature. The proposed
+5 K margin is not a validated compressor-protection margin, and 99% RH is not
+a bound on fully saturated air. Existing sensitivity results remain the
+original zero-margin screening study.
 
 ### Equation references
 

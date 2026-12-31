@@ -6,14 +6,35 @@ Estimate bulk water condensation at the compressor inlet of a near-stoichiometri
 
 The modeled boundary ends at the compressor inlet. The mixer receives moist fresh air, regulated fuel and cooled wet EGR. Preserve the measured ambient water mole fraction as air is heated. Recompute it from the original weather record for each hour.
 
+The owner's 2026-12-31 clarification is to ignore dropout-pot separation and
+mix all air, fuel and EGR immediately before the compressor. Credit no water
+removal. If EGR cooling creates droplets, those also reach the mixing boundary;
+the current gas-only inlet model rejects that case and needs a vapor/liquid
+inlet energy balance before it can calculate it. See WALKTHROUGH.md for the
+hand-diagram interpretation and the initial EGR/preheat comparison.
+
+The owner confirmed that the expected EGR outlet temperature is well above
+the EGR all-vapor dew point at its own pressure. Retain the existing error
+for already-condensing EGR. Cooler liquid, dropout-pot separation, mist
+carryover and droplet transport are outside the current scope; do not add
+those models as a prerequisite for the weather/preheat study. Condensation
+formed by mixing initially gaseous streams remains in scope. The expected
+EGR temperature is an operating assumption, not a measured calibration.
+
 ## Current files and decisions
 
 - Read [MODEL.md](MODEL.md) for equations, units, returned fields and limitations.
 - `g17_stoich.py` contains the active fuel, humidity and C/H/O balance. Preserve `result = balance(G17_FUEL, air, lam=1.05)`. The earlier `stoichiometry.py` prototype is obsolete.
 - `lp_egr.py` contains `Mixer.sweep`, the REFPROP ideal-gas enthalpy tables, bulk saturation calculation, approximate liquid correction and a single-hour example. Keep the existing scripts importable without running the examples.
-- The original comparison is `Proof_Of_Concept_G17_GESI_Test.xlsx`, tab `Stoichiometry_EmissionsPPMs`, rows 1–94. The workbook and weather data are outside this handoff. The default fuel uses the combined butane fraction.
+- The original comparison is `reference_data/Proof_Of_Concept_G17_GESI_Test.xlsx`, tab `Stoichiometry_EmissionsPPMs`, rows 1–94. The weather data is in directory weatherData. The default fuel uses the combined butane fraction and fuel from the `Stoichiometry_EmissionsPPMs` for this project the `reference_data/Kern_River_2WeeksOfGasSamples.xlsx` is the fuel actually expected at the approx 5,200 ft project elevation where the G17 engines are intended to be installed.
 - Use REFPROP 10 via ctREFPROP and the explicit stoichiometry model. Cantera is outside the current scope. CoolProp was used for an independent check only.
 - The illustrative 0 °C, 80% RH, 85 kPa, 20 °C fuel, 80 °C EGR, 15% EGR and lambda 1 point is not a measured engine calibration. No design margin has been selected.
+- The owner subsequently proposed a candidate 5 K bulk margin using 99% RH,
+  pure methane and 25% EGR for an ambient-temperature preheat strategy. Treat
+  this as a provisional calculation target, not a validated design margin.
+  Checks show 25% EGR does not always require the most preheat across 0–25%
+  operation; use an EGR-range maximum if coverage of that range is intended.
+  See PREHEAT_STRATEGY.md and lp_egr_preheat_candidate.csv for the initial check.
 
 ## Inlet mass convention
 
@@ -34,11 +55,11 @@ python lp_egr.py
 
 Adjust the path to the local installation. The first script needs no DLL. The second overwrites the example CSV and optional PNG. Keep local installation paths configurable. Reuse one Mixer per process and avoid simultaneous threads calling REFPROP.
 
-An independent CoolProp property check covered 372 combinations of preheat, EGR fraction and lambda, including a slightly rich split. The production mixer still uses REFPROP. Live REFPROP execution is still unverified. First check fluid filenames, DLL return values, the pressure units and correct fluid selection when alternating gas table creation with water calls. Record REFPROP version and actual results. At 25 °C water saturation pressure should be about 3,170 Pa. Compare example results with MODEL.md and investigate significant differences before scaling up.
+An earlier independent CoolProp property check covered 372 combinations of preheat, EGR fraction and lambda, including a slightly rich split. The production mixer still uses REFPROP. Live REFPROP 10.0 execution was checked on 2026-12-31 using the project's 64-bit `.venv`: water saturation pressure at 25 °C was 3169.929367 Pa and the example agreed with MODEL.md. The initial suite includes fluid-switching, property-unit and energy/phase checks; see VALIDATION.md for scope. This does not establish every fluid or operating condition.
 
 ## Suggested next work
 
-1. Add repeatable standard-library tests for stoichiometry and separate integration tests for the licensed DLL. Skip DLL tests with an explicit reason when unavailable. No automated test suite is included yet.
+1. Maintain the standard-library suite in `tests/` and its separate licensed-DLL integration tests. Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`. Skip DLL tests with an explicit reason when unavailable. The initial 29 tests passed; expand coverage as physical scope changes.
 2. Confirm actual EGR definition and operating points, cooler outlet temperature and pressure, fuel temperature after regulation, inlet restriction, fuel analysis and any condensate drain. Confirm the ECU denominator before using reported EGR values. Convert fuel-excluded measurements as described in MODEL.md.
 3. Inspect the actual weather file before writing a reader. Verify timestamp convention, time zone, duplicates, gaps, leap days, missing-value codes, units, RH reference below freezing and station versus sea-level pressure. Preserve raw records and report coverage. Keep invalid and unresolved hours visible.
 4. Add a separate batch driver. Start with a small representative weather subset and one engine operating point. Include zero rise. Use phase_correct=False for initial margin screening. Revisit negative-margin cases with correction enabled for liquid estimates. Catch upstream condensation errors separately and record the affected hours.
