@@ -402,7 +402,7 @@
 )
 #set page(footer: context [
   #set text(size: 8pt, fill: rgb("586773"))
-  CPS / Volvo engineering review · Preliminary #h(1fr) #counter(page).display("1")
+  CPS / Volvo Engineering Review Revision 01 #h(1fr) #counter(page).display("1")
 ])
 #show link: set text(fill: rgb("00695c"))
 #let brand-color = (:)
@@ -452,9 +452,9 @@ The result is a proposed steady operating guideline for review. The 5 K margin i
 #strong[Review requested:] confirm the operating assumptions, identify necessary changes to the margin and control strategy, and provide the engine-specific information in the next section. Numerical CSV attachments and complete field definitions accompany this report.
 
 #pagebreak()
-= Requested information from Volvo
+= Requested Information from Volvo
 <requested-information-from-volvo>
-== Steady operation and available signals
+== Steady Operation and Available Signals
 <steady-operation-and-available-signals>
 Please provide data applicable to the G17 engine and ECU calibration used in this application, including operating limits and validity ranges.
 
@@ -474,7 +474,7 @@ For each signal, please provide its identifier/address, units, scale and offset,
 
 Confirm any allowable compressor-inlet temperature range and the dew-point margin or other compressor-protection criterion recommended by Volvo. Please also advise what inspection evidence or operating records are needed to determine the cause of the reported blade erosion.
 
-== Cold starting, warm-up and load acceptance
+== Cold Starting, Warm-Up and Load Acceptance
 <cold-starting-warm-up-and-load-acceptance>
 Please provide:
 
@@ -489,7 +489,7 @@ Please provide:
 The 83 °C EGR assumption in this report applies to warmed-up operation. It does not answer these startup questions. Please identify any conditions under which liquid can reach the compressor despite acceptable bulk mixed temperature.
 
 #pagebreak()
-= CPS system model
+= CPS System Model
 <cps-system-model>
 The schematic shows the flow connections and property locations used in the calculation. Air, fuel and EGR mix at a common point immediately before the compressor. Downstream components establish the EGR source composition; their temperature and pressure histories are not solved.
 
@@ -555,7 +555,7 @@ Fuel arrives through underground piping, with some piping exposed in the enclosu
 The EGR cooler uses engine jacket water, with thermostat cracking at 82 °C. CPS selects 83 °C gas temperature as a conservative warmed-up assumption on that basis. It is not a supplied measurement of EGR outlet temperature or a guarantee that the coolant circuit maintains that temperature during all operating conditions.
 
 #pagebreak()
-== Results and interpretation
+== Results and Interpretation
 <results-and-interpretation>
 The strategy maximizes the required preheat over EGR at every ambient point. The most demanding EGR fraction changes with ambient temperature; using 25% EGR alone would miss interior maxima and the warm-end zero-EGR maximum.
 
@@ -602,7 +602,7 @@ supplement: "Figure",
 <fig-surface>
 
 
-== Application limits
+== Application Limits
 <application-limits>
 Pure methane and saturated ambient air are selected screening assumptions. Actual fuel composition, off-stoichiometric operation and conditions outside the stated pressure, EGR and temperature bounds require separate evaluation.
 
@@ -922,7 +922,7 @@ In the summary CSV, mixer properties describe the #strong[limiting EGR case at t
   [#NormalTok("mw_air");, #NormalTok("mw_fuel");, #NormalTok("mw_exhaust");], [g/mol], [Stream molar masses; numerically equal to kg/kmol.],
 )
 #pagebreak()
-== Additional strategy-summary fields
+== Additional Strategy-Summary Fields
 <additional-strategy-summary-fields>
 #table(
   columns: (38%, 12%, 50%),
@@ -947,7 +947,7 @@ In the summary CSV, mixer properties describe the #strong[limiting EGR case at t
   [#NormalTok("pressure_pa");, #NormalTok("egr_pa");], [Pa absolute], [Ambient and EGR pressures.],
   [#NormalTok("phase_correct");, #NormalTok("refprop_version");], [Boolean; text], [Liquid-correction setting (#NormalTok("False");) and property-library version.],
 )
-== Additional strategy-surface fields
+== Additional Strategy-Surface Fields
 <additional-strategy-surface-fields>
 #table(
   columns: (38%, 12%, 50%),
@@ -959,7 +959,7 @@ In the summary CSV, mixer properties describe the #strong[limiting EGR case at t
   [#NormalTok("margin_at_strategy_c");], [K], [This EGR case's achieved margin using that strategy rise.],
 )
 #pagebreak()
-== Preliminary heater-duty fields
+== Preliminary Heater-Duty Fields
 <preliminary-heater-duty-fields>
 #table(
   columns: (38%, 12%, 50%),
@@ -980,7 +980,7 @@ In the summary CSV, mixer properties describe the #strong[limiting EGR case at t
   [#NormalTok("heater_duty_kw_per_engine");], [kW thermal], [Fresh-air mass flow times specific heater energy.],
   [#NormalTok("heater_duty_kw_six_engines");], [kW thermal], [Six times the per-engine result at the same condition.],
 )
-== Stoichiometric-example fields
+== Stoichiometric-Example Fields
 <stoichiometric-example-fields>
 #table(
   columns: (38%, 12%, 50%),

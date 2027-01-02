@@ -1,7 +1,7 @@
 # Render and review files
 
-- `CPS_Proposed_Strategy_1.pdf`: rendered review report.
-- `CPS_Strategy1_Review_Package.zip`: PDF and external attachments together.
+- `CPS_Proposed_Strategy1_G17_Compressor_Inlet_Protection_rev01.pdf`: rendered Revision 01 report.
+- `CPS_Proposed_Strategy1_G17_Compressor_Inlet_Protection_rev01_Review_Package.zip`: Revision 01 PDF and external attachments together.
 - `CPS_Proposed_Strategy_1.qmd`: editable Quarto source.
 - `attachments/`: six numerical CSVs, weather coverage JSON, checksum manifest and reader notes.
 - `assets/` and `_includes/`: figures and generated tables used by the source.
@@ -20,7 +20,8 @@ path). Report preparation requires the project's Python dependencies,
 including ctREFPROP and matplotlib.
 
 The render uses Quarto's bundled Typst engine to produce PDF; TeX is not
-required. To render only the existing prepared source without recalculation:
+required. The source's `output-file` setting selects the revision-specific
+PDF filename. To render only the existing prepared source without recalculation:
 
 ```powershell
 quarto render Strategy1_Presentation/CPS_Proposed_Strategy_1.qmd --to typst

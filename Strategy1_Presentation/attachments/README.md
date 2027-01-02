@@ -1,6 +1,7 @@
 # CPS Proposed Strategy 1 — review attachments
 
-These files accompany `CPS_Proposed_Strategy_1.pdf`, dated 2 January 2027.
+These files accompany `CPS_Proposed_Strategy1_G17_Compressor_Inlet_Protection_rev01.pdf`,
+Revision 01, dated 2 January 2027.
 Read the assumptions and limitations in the PDF before applying the results.
 Every CSV column is defined in the PDF's field reference.
 

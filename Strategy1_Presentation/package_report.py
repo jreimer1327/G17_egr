@@ -14,12 +14,13 @@ def main():
         if actual != expected:
             raise ValueError(f'Attachment checksum mismatch: {name}')
         data_paths.append(attachments / name)
-    pdf = folder / 'CPS_Proposed_Strategy_1.pdf'
+    basename = 'CPS_Proposed_Strategy1_G17_Compressor_Inlet_Protection_rev01'
+    pdf = folder / f'{basename}.pdf'
     if not pdf.read_bytes().startswith(b'%PDF-'):
         raise ValueError('Render the PDF before packaging')
     paths = [pdf, attachments/'README.md', attachments/'SHA256SUMS.txt']
     paths += data_paths
-    destination = folder / 'CPS_Strategy1_Review_Package.zip'
+    destination = folder / f'{basename}_Review_Package.zip'
     with ZipFile(destination, 'w', compression=ZIP_DEFLATED) as package:
         for path in paths:
             package.write(path, arcname=path.relative_to(folder).as_posix())

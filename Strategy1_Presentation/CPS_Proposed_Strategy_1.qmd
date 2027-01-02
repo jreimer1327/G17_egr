@@ -4,6 +4,7 @@ subtitle: "Volvo G17 LP-EGR • Compressor-inlet preheating"
 author: "J.Reimer, CPS"
 date: "2027-01-02"
 date-format: "D MMMM YYYY"
+output-file: CPS_Proposed_Strategy1_G17_Compressor_Inlet_Protection_rev01.pdf
 lang: en
 format:
   typst:
@@ -22,7 +23,7 @@ format:
       text: |
         #set page(footer: context [
           #set text(size: 8pt, fill: rgb("586773"))
-          CPS / Volvo engineering review · Preliminary #h(1fr) #counter(page).display("1")
+          CPS / Volvo Engineering Review Revision 01 #h(1fr) #counter(page).display("1")
         ])
         #show link: set text(fill: rgb("00695c"))
 execute:
@@ -47,9 +48,9 @@ The result is a proposed steady operating guideline for review. The 5 K margin i
 
 {{< pagebreak >}}
 
-# Requested information from Volvo
+# Requested Information from Volvo
 
-## Steady operation and available signals
+## Steady Operation and Available Signals
 
 Please provide data applicable to the G17 engine and ECU calibration used in this application, including operating limits and validity ranges.
 
@@ -66,7 +67,7 @@ For each signal, please provide its identifier/address, units, scale and offset,
 
 Confirm any allowable compressor-inlet temperature range and the dew-point margin or other compressor-protection criterion recommended by Volvo. Please also advise what inspection evidence or operating records are needed to determine the cause of the reported blade erosion.
 
-## Cold starting, warm-up and load acceptance
+## Cold Starting, Warm-Up and Load Acceptance
 
 Please provide:
 
@@ -82,7 +83,7 @@ The 83 °C EGR assumption in this report applies to warmed-up operation. It does
 
 {{< pagebreak >}}
 
-# CPS system model
+# CPS System Model
 
 The schematic shows the flow connections and property locations used in the calculation. Air, fuel and EGR mix at a common point immediately before the compressor. Downstream components establish the EGR source composition; their temperature and pressure histories are not solved.
 
@@ -136,7 +137,7 @@ The EGR cooler uses engine jacket water, with thermostat cracking at 82 °C. CPS
 
 {{< pagebreak >}}
 
-## Results and interpretation
+## Results and Interpretation
 
 The strategy maximizes the required preheat over EGR at every ambient point. The most demanding EGR fraction changes with ambient temperature; using 25% EGR alone would miss interior maxima and the warm-end zero-EGR maximum.
 
@@ -152,7 +153,7 @@ The completed run has 16 upper-bound maxima, 52 interior maxima and one lower-bo
 
 ![Individually required preheat over ambient temperature and EGR fraction. The white curve marks the maximizing EGR. Color shows each point's own minimum rise, not the ambient-only strategy applied everywhere.](assets/lp_egr_strategy1_surface.png){#fig-surface width=100%}
 
-## Application limits
+## Application Limits
 
 Pure methane and saturated ambient air are selected screening assumptions. Actual fuel composition, off-stoichiometric operation and conditions outside the stated pressure, EGR and temperature bounds require separate evaluation.
 
@@ -408,17 +409,17 @@ In the summary CSV, mixer properties describe the **limiting EGR case at the sel
 
 {{< pagebreak >}}
 
-## Additional strategy-summary fields
+## Additional Strategy-Summary Fields
 
 {{< include _includes/parameters_summary.qmd >}}
 
-## Additional strategy-surface fields
+## Additional Strategy-Surface Fields
 
 {{< include _includes/parameters_surface.qmd >}}
 
 {{< pagebreak >}}
 
-## Preliminary heater-duty fields
+## Preliminary Heater-Duty Fields
 
 | Column | Units | Meaning |
 |--------------------------------------|------------|--------------------------------------------------|
@@ -436,7 +437,7 @@ In the summary CSV, mixer properties describe the **limiting EGR case at the sel
 | `heater_duty_kw_per_engine` | kW thermal | Fresh-air mass flow times specific heater energy. |
 | `heater_duty_kw_six_engines` | kW thermal | Six times the per-engine result at the same condition. |
 
-## Stoichiometric-example fields
+## Stoichiometric-Example Fields
 
 | Column | Units | Meaning |
 |--------------------------------------|------------|--------------------------------------------------|
