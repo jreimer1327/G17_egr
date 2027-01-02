@@ -28,6 +28,10 @@ EGR temperature is an operating assumption, not a measured calibration.
 - `lp_egr.py` contains `Mixer.sweep`, the REFPROP ideal-gas enthalpy tables, bulk saturation calculation, approximate liquid correction and a single-hour example. Keep the existing scripts importable without running the examples.
 - The original comparison is `reference_data/Proof_Of_Concept_G17_GESI_Test.xlsx`, tab `Stoichiometry_EmissionsPPMs`, rows 1–94. The weather data is in directory weatherData. The default fuel uses the combined butane fraction and fuel from the `Stoichiometry_EmissionsPPMs` for this project the `reference_data/Kern_River_2WeeksOfGasSamples.xlsx` is the fuel actually expected at the approx 5,200 ft project elevation where the G17 engines are intended to be installed.
 - Use REFPROP 10 via ctREFPROP and the explicit stoichiometry model. Cantera is outside the current scope. CoolProp was used for an independent check only.
+- The supplied Open-Meteo historical CSV's `relative_humidity_2m (%)` uses
+  a water reference below freezing. Use `rh_basis="water"` and RH/100.
+  Provider code and all 31,884 subfreezing records were checked on 2027-01-01;
+  see WEATHER_RH_NOTE.md. Time-zone/coverage/provenance checks remain pending.
 - The illustrative 0 °C, 80% RH, 85 kPa, 20 °C fuel, 80 °C EGR, 15% EGR and lambda 1 point is not a measured engine calibration. No design margin has been selected.
 - The owner subsequently proposed a candidate 5 K bulk margin using 99% RH,
   pure methane and 25% EGR for an ambient-temperature preheat strategy. Treat
@@ -35,6 +39,26 @@ EGR temperature is an operating assumption, not a measured calibration.
   Checks show 25% EGR does not always require the most preheat across 0–25%
   operation; use an EGR-range maximum if coverage of that range is intended.
   See PREHEAT_STRATEGY.md and lp_egr_preheat_candidate.csv for the initial check.
+- The active strategy study now uses `lp_egr_strategy1.py`: 100% water-basis
+  RH, pure methane with inlet temperature `min(max(ambient_c, 0), 7.2)` °C,
+  EGR at 83 °C, all pressures 84.27 kPa, lambda 1,
+  and a 5 K bulk margin. It calculates minimum preheat over -28..40 °C and
+  maximizes over 0..25% total-inlet EGR, including endpoints. The 99% study
+  remains historical. See MODEL.md section 8 for solvers, tolerances and outputs.
+- Fuel-temperature basis: the owner reports underground fuel piping and
+  exposed enclosure piping, with heat trace and insulation near the engine
+  maintaining the manufacturer's 0 °C minimum temperature. Use the assumed
+  7.2 °C ground-exit temperature as the upper bound; credit no additional
+  warming by hot ambient air. Between 0 and 7.2 °C, fuel follows original
+  ambient, not preheated-air temperature. This supersedes Strategy 1's earlier
+  fixed 0 °C fuel assumption; fuel heating duty remains outside air-heater duty.
+- Operating basis clarified by the owner: the EGR cooler uses engine jacket
+  water, with thermostat cracking temperature approximately 83 °C. The owner
+  selects 83 °C EGR as conservative for warmed-up operation; startup transients
+  are outside this steady strategy. This is a hardware-based assumption,
+  not a supplied measurement of EGR outlet temperature. The owner reports
+  engine emissions measurements supporting lambda 1.0 for this calculation;
+  raw emissions records have not been supplied or independently reviewed.
 
 ## Inlet mass convention
 
@@ -59,7 +83,7 @@ An earlier independent CoolProp property check covered 372 combinations of prehe
 
 ## Suggested next work
 
-1. Maintain the standard-library suite in `tests/` and its separate licensed-DLL integration tests. Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`. Skip DLL tests with an explicit reason when unavailable. The initial 29 tests passed; expand coverage as physical scope changes.
+1. Maintain the standard-library suite in `tests/` and its separate licensed-DLL integration tests. Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`. Skip DLL tests with an explicit reason when unavailable. All 43 tests passed on 2027-01-01, including strategy solver and bounded fuel-temperature tests; expand coverage as physical scope changes.
 2. Confirm actual EGR definition and operating points, cooler outlet temperature and pressure, fuel temperature after regulation, inlet restriction, fuel analysis and any condensate drain. Confirm the ECU denominator before using reported EGR values. Convert fuel-excluded measurements as described in MODEL.md.
 3. Inspect the actual weather file before writing a reader. Verify timestamp convention, time zone, duplicates, gaps, leap days, missing-value codes, units, RH reference below freezing and station versus sea-level pressure. Preserve raw records and report coverage. Keep invalid and unresolved hours visible.
 4. Add a separate batch driver. Start with a small representative weather subset and one engine operating point. Include zero rise. Use phase_correct=False for initial margin screening. Revisit negative-margin cases with correction enabled for liquid estimates. Catch upstream condensation errors separately and record the affected hours.

@@ -1,0 +1,13 @@
+Fresh air: **9.919682 mol**, fresh fuel: **1 mol CH₄**, recirculated exhaust: **2.729921 mol**, all per mole of fresh fuel. Masses are 283.230079 g air, 16.042800 g fuel and 74.818220 g EGR; total 374.091099 g.
+
+| Species | EGR (mol) | Inlet (mol) | Inlet (mol %) | Net exhaust (mol) | Wet exhaust (mol %) |
+| --- | --- | --- | --- | --- | --- |
+| CH₄ | 0.000000 | 1.000000 | 7.32622 | 0.000000 | 0.00000 |
+| O₂ | 0.000000 | 2.000000 | 14.65244 | 0.000000 | 0.00000 |
+| N₂ | 1.863724 | 9.318616 | 68.27024 | 7.454893 | 68.27024 |
+| Ar | 0.022196 | 0.110979 | 0.81305 | 0.088783 | 0.81305 |
+| CO₂ | 0.250716 | 0.253580 | 1.85778 | 1.002864 | 9.18400 |
+| H₂O | 0.593286 | 0.966428 | 7.08026 | 2.373142 | 21.73270 |
+| **Total** | 2.729921 | 13.649603 | 100.00000 | 10.919682 | 100.00000 |
+
+Initial inlet water mole fraction: **0.07080264**; initial water dew point: **36.0570 °C**. At zero preheat, the all-vapor mixed temperature is **35.3970 °C** and the margin is **-0.6600 K**.

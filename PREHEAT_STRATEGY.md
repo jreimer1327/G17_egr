@@ -1,5 +1,11 @@
 # Candidate ambient-temperature preheat strategy
 
+**Historical 99% RH investigation.** The owner subsequently selected 100% RH
+and maximization over the EGR range. The implemented study is
+[lp_egr_strategy1.py](lp_egr_strategy1.py), documented in
+[MODEL.md section 8](MODEL.md#8-ambient-only-strategy-1-saturated-air-and-variable-egr).
+The earlier assumptions and results below are retained for comparison.
+
 The owner proposed 99% ambient RH, pure methane, 25% total-inlet EGR mass
 fraction, and a 5 K bulk dew-point margin as an initial strategy. This is a
 candidate calculation basis, not a validated compressor-protection margin.

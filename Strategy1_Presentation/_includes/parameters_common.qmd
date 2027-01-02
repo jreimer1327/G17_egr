@@ -1,0 +1,19 @@
+| Parameters common to both CSVs | Units | Description |
+|--------------------------------------|------------|--------------------------------------------------|
+| `ambient_c` | °C | Original air temperature, before preheat. |
+| `fuel_c` | °C | Fuel temperature at mixing: `min(max(ambient_c, 0), 7.2)`, fixed throughout each ambient point's EGR/preheat search. |
+| `preheat_c` | K | Passing preheat rise for the row's EGR case; equals `required_preheat_c` in the summary. |
+| `air_c` | °C | Heated fresh-air temperature: ambient + row's preheat rise. |
+| `vapor_only_c` | °C | Mixed temperature from the all-vapor enthalpy balance. |
+| `dew_point_c` | °C | Initial combined-mixture water dew point at inlet pressure. |
+| `margin_c` | K | `vapor_only_c` minus `dew_point_c`. |
+| `inlet_c`, `condensate_g_per_kg`, `status` | °C; g/kg; text | Standard mixer outputs. Passing strategy cases are vapor, so inlet equals all-vapor temperature and liquid is zero. Negative-margin screening would leave inlet/liquid blank. |
+| `egr_margin_c` | K | Incoming EGR temperature minus its own dew point; blank at zero EGR. |
+| `air_water_x`, `mix_water_x` | Mole fraction | Water fractions in original fresh air and initial combined mixture. |
+| `inlet_pa` | Pa absolute | Compressor-inlet mixing pressure. |
+| `heat_kj_per_kg_air` | kJ/kg | Heater energy per kg moist fresh air at the row's rise. Multiply by moist fresh-air kg/s for thermal kW. |
+| `mass_air_g`, `mass_fuel_g`, `mass_egr_g`, `mass_total_g` | g/mol fresh fuel | Stream masses and their total on the one-mole fresh-fuel basis. |
+| `egr_fraction_actual` | Mass fraction | Returned EGR mass divided by total inlet mass. |
+| `afr`, `afr_st` | kg/kg | Actual and stoichiometric moist fresh-air/fuel ratios; EGR excluded. |
+| `lam` | Dimensionless | Lambda = actual AFR / stoichiometric AFR. |
+| `mw_air`, `mw_fuel`, `mw_exhaust` | g/mol | Stream molar masses; numerically equal to kg/kmol. |

@@ -1,5 +1,37 @@
 # Initial validation record — 2026-12-31
 
+## Strategy extension — 2027-01-01
+
+The same test command now passes **43 tests**: the original 29 plus eleven
+analytic numerical tests in `tests/test_strategy1.py` and three additional
+live REFPROP strategy tests. New coverage includes a known minimum-preheat
+root, zero preheat, property/equipment limits, interior and endpoint maxima,
+stationary-minimum rejection, multiple peaks, finite differences at bounds,
+real target achievement and minimality, and preservation of the upstream EGR
+condensation exception. The revised fuel law follows original ambient between
+0 and 7.2 °C and remains at those bounds outside the interval. Added checks
+cover both transition temperatures, values on each side, and fixed fuel
+temperature throughout the preheat search. Live target/minimality checks also
+cover ambient 3.6 and 7.2 °C, in addition to cold, zero and warm cases.
+
+`lp_egr_strategy1.py` was run at all 69 ambient points, -28 through 40 °C.
+Its independent EGR verification grid contains 101 points per ambient,
+6,969 total. All checked margins met 5 K, no grid adjustment was needed,
+and no upstream EGR condensation was encountered. CSV count/input/mass checks
+passed, imports were silent without touching outputs, and both saved plots
+were visually inspected. See MODEL.md section 8 for inputs and numerical
+limits. The initial validation record below describes the earlier scope.
+
+After the fuel-temperature revision, all 69 strategy points and 6,969 grid
+points were regenerated and rechecked. Both CSVs record the selected `fuel_c`.
+Compared with the earlier fixed 0 °C fuel output, cold and zero-ambient
+requirements agree within 1e-6 K and every warm-ambient requirement decreased.
+The 40 °C requirement is now 7.4726 K instead of 8.2876 K; the cold peak
+remains 47.4598 K at -28 °C. Fuel heating duty is not included in the reported
+fresh-air heater duty.
+
+## Initial run
+
 **29 tests passed, including 15 live REFPROP integration tests.**
 This validates the tested equations and implementation behavior, not engine
 calibration, component durability, or droplet separation.

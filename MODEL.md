@@ -90,6 +90,12 @@ $$
 
 `rh_basis="ice"` applies only to incoming ambient RH below 0 °C. The mixed-stream dew point always uses liquid or supercooled water. A frost-point or ice-deposition calculation would require a separate model.
 
+For the supplied Open-Meteo historical CSV, use `rh_basis="water"`, including
+subfreezing temperatures, and divide `relative_humidity_2m (%)` by 100.
+The provider's temperature/dew-point formula and all 31,884 subfreezing rows
+were checked on 2027-01-01; see [WEATHER_RH_NOTE.md](WEATHER_RH_NOTE.md) for
+sources, numerical agreement and the limits of that check.
+
 ## 3. Fresh-fuel combustion
 
 `balance(fuel, air, *, lam=None, afr=None, rich_co_fraction=None)` accepts mole-fraction dictionaries. Values must be finite, nonnegative and sum to unity within relative tolerance $10^{-9}$. Supply either `lam` or `afr`, or omit both for $\lambda=1$.
@@ -336,6 +342,175 @@ the greatest required rise over EGR at each ambient temperature. The proposed
 5 K margin is not a validated compressor-protection margin, and 99% RH is not
 a bound on fully saturated air. Existing sensitivity results remain the
 original zero-margin screening study.
+
+## 8. Ambient-only strategy 1: saturated air and variable EGR
+
+`lp_egr_strategy1.py` implements the owner's subsequent selection of **100%
+water-basis RH**, pure methane with inlet temperature following original
+ambient but bounded to 0–7.2 °C,
+84.27 kPa absolute ambient/inlet/EGR pressure, 83 °C EGR, lambda 1.0 and a
+5 K all-vapor mixed dew-point margin. Ambient is -28 through 40 °C inclusive,
+in 1 °C steps by default. The lower bound covers the owner's reported
+historical minimum of -27.1 °C. EGR is varied continuously in the numerical
+search over 0–25% of total inlet mass, including air, fuel and EGR.
+
+The current fuel law, replacing the initial fixed 0 °C assumption, is
+
+$$
+T_f=\min\bigl(\max(T_{amb},0),7.2\bigr)\quad[{}^{\circ}\mathrm{C}].
+$$
+
+Fuel is 0 °C at and below 0 °C ambient, follows ambient between 0 and 7.2 °C,
+and is 7.2 °C at and above 7.2 °C ambient. `fuel_temperature_c(ambient_c)`
+implements this continuous rule. The owner's basis is underground fuel supply
+at an assumed 7.2 °C ground-exit temperature, some exposed enclosure piping,
+and heat trace plus insulation near the engine to maintain the separately
+required 0 °C minimum fuel temperature. The model credits no warming above
+7.2 °C from hot ambient. The fuel law uses the **original** ambient temperature
+and is fixed throughout that ambient point's EGR and air-preheat searches.
+Fuel heating energy is not included in `heat_kj_per_kg_air`.
+
+The owner reports that the EGR cooler is supplied by engine jacket water,
+with a thermostat cracking temperature of approximately 83 °C. This is the
+basis for selecting 83 °C EGR as conservative during warmed-up operation;
+it is not a supplied EGR outlet-temperature measurement. Startup and warm-up
+transients are outside the steady strategy. The owner also reports measured
+engine emissions supporting lambda 1.0 for the present purpose. The underlying
+emissions records have not been supplied for independent review. These
+clarifications establish the operating basis without changing the calculation.
+
+```powershell
+.\.venv\Scripts\python.exe lp_egr_strategy1.py
+# Optional: 2 C ambient steps and open the plots after writing them
+.\.venv\Scripts\python.exe lp_egr_strategy1.py --ambient-step 2 --show
+```
+
+The driver reuses one Mixer serially, keeps `phase_correct=False`, and imports
+without starting REFPROP or writing outputs. `--refprop-path` overrides the
+configured DLL directory, and `--output-dir` selects the destination instead
+of the script directory. The script prints the results and saves plots;
+`--show` also opens plot windows. Reruns overwrite only `lp_egr_strategy1.*`
+and `lp_egr_strategy1_surface.*` in the selected destination.
+
+### Nested numerical solves
+
+For each ambient temperature $T_a$ and EGR fraction $r$, the inner function is
+
+$$
+f(T_a,r)=\min_{\Delta T\ge0}\{\Delta T:
+T_v(T_a,r,\Delta T)-T_d(T_a,r)\ge5\}.
+$$
+
+Use `pre_heat_req(ambient_c, egr_rate, mixer=mixer)` to obtain this rise in K.
+`minimum_preheat(...)` returns the complete Mixer row at the passing rise.
+Both accept `target_margin_c` and an optional `max_preheat_c` limit. The
+full strategy driver fixes the target at 5 K.
+
+The inner solve checks zero rise first, expands an upper bracket from 10 K,
+then bisects until the rise interval is at most $10^{-7}$ K. It returns the
+passing upper endpoint. The bracket cannot heat air beyond the gas-table
+limit of 220 °C or the optional equipment rise limit. With no equipment
+limit supplied, results do not establish heater feasibility. Failure to
+reach the target raises `PreheatUnattainable` with ambient, EGR, limit and
+achieved margin. Upstream-condensing EGR and property errors still propagate.
+The driver stops before writing new result files if a calculation fails.
+
+The outer strategy is
+
+$$
+\Delta T_{strategy}(T_a)=\max_{0\le r\le0.25} f(T_a,r).
+$$
+
+The algorithm evaluates the requested 10% initial setting and a 26-point
+EGR scan. It estimates $\partial f/\partial r$ using a central difference
+with step 0.001 in mass fraction (0.1 percentage point), using second-order
+one-sided differences near bounds. Every positive-to-negative derivative
+bracket is bisected to an EGR interval width of $10^{-6}$ in mass fraction
+(0.0001 percentage point). It compares those candidates with the scan and
+both endpoints. A boundary maximum need not have a zero derivative.
+
+The $10^{-6}$ tolerance is on EGR position, **not** an assertion that the
+numerical derivative is zero to $10^{-6}$. Nested temperature solves and
+2 K property-table interpolation limit finite-difference precision. The
+estimated derivative is retained as a diagnostic in K per unit EGR mass
+fraction; divide by 100 to express it per EGR percentage point.
+
+Each optimized result is checked on a separate 101-point EGR grid with
+spacing 0.0025 (0.25 percentage point). A grid requirement more than
+0.00005 K above the optimizer result raises an error. A smaller positive
+difference is retained as an explicit `verification_grid_adjustment`, using
+the larger rise. The chosen rise is then applied to all verification EGR
+settings to check the achieved margin (numerical tolerance 0.0000002 K).
+These are numerical checks of this model, not proof against arbitrarily
+narrow unsampled peaks or a physical safety factor.
+
+### Outputs and field meanings
+
+- `lp_egr_strategy1.csv`: one row per ambient point (69 with the default
+  step). `required_preheat_c` is the maximum required rise, numerically K;
+  `air_c` is ambient plus that rise. `worst_egr_fraction` and
+  `worst_egr_percent` identify the limiting EGR. `maximum_location` is
+  `lower_bound`, `upper_bound`, `interior`, or
+  `verification_grid_adjustment`. Original Mixer fields describe the
+  **limiting EGR case** at its passing rise, including all mass, AFR,
+  composition, temperature, margin and specific-duty fields. These fields
+  do not describe every possible EGR operating point simultaneously.
+- The same CSV records `preheat_at_egr0_c`, `preheat_at_egr10_c`, and
+  `preheat_at_egr25_c` for comparison, the ambient-dependent `fuel_c`, fixed inputs, REFPROP
+  version, target, limits and numerical tolerances. `optimizer_egr_fraction`
+  and `optimizer_preheat_c` retain the derivative-search result before any
+  grid adjustment. `derivative_k_per_egr_fraction` and
+  `stationary_brackets` describe that search.
+  `grid_minus_optimizer_preheat_c` compares the largest grid requirement
+  with the optimized one. `verification_min_margin_c` and
+  `verification_min_margin_egr` describe the least achieved margin when the
+  selected rise is applied across the verification grid.
+- `lp_egr_strategy1_surface.csv`: 6,969 rows by default, one per ambient/EGR
+  verification point. `fuel_c` records the fuel temperature used for the
+  ambient point. `preheat_c` and the original Mixer fields describe
+  that point's individually required rise. `strategy_preheat_c` is the
+  ambient-only maximum, and `margin_at_strategy_c` is this point's margin
+  when the ambient-only strategy is applied. `egr_fraction` is the requested
+  fraction and `egr_fraction_actual` is the returned mass-ratio check.
+- `lp_egr_strategy1.png`: required rise compared with fixed 0%, 10%, 25%
+  EGR; heated fresh-air, ambient and fuel temperatures; and the limiting EGR versus ambient.
+- `lp_egr_strategy1_surface.png`: required rise over ambient and EGR, with
+  the numerically maximizing EGR curve superimposed.
+
+### Recorded run, 2027-01-01 — revised fuel-temperature law
+
+REFPROP 10.0 completed all 69 ambient temperatures and 6,969 grid checks.
+No verification adjustment was needed. The smallest verification margin was
+5.0000000028 K, and the smallest incoming-EGR dew-point margin over the grid
+was 21.4283 K. The largest absolute interior derivative diagnostic was
+0.000261 K per unit mass fraction, illustrating why EGR bracket width is
+used as the stopping criterion. There were 16 upper-bound maxima, 52 interior
+maxima and one lower-bound maximum.
+
+| Ambient, °C | Fuel, °C | Required rise, K | Heated fresh air, °C | Limiting EGR mass fraction, % |
+|---:|---:|---:|---:|---:|
+| -28 | 0 | 47.4598 | 19.4598 | 25.0000 |
+| -20 | 0 | 39.8154 | 19.8154 | 25.0000 |
+| 0 | 0 | 22.4079 | 22.4079 | 23.6491 |
+| 20 | 7.2 | 9.7749 | 29.7749 | 17.4670 |
+| 30 | 7.2 | 7.4293 | 37.4293 | 10.5897 |
+| 40 | 7.2 | 7.4726 | 47.4726 | 0.0000 |
+
+Compared with the original fixed 0 °C fuel run, all cases at or below 0 °C
+ambient retain the same preheat requirement. At 40 °C ambient the required
+rise falls from 8.2876 K to 7.4726 K. All 43 tests pass, including fuel-law
+endpoints, transitions and preservation of the fuel temperature throughout
+each air-preheat search. Both CSVs now record `fuel_c` for each ambient point.
+
+A separate check at the owner's reported historical minimum, -27.1 °C,
+gave 46.5895 K rise, 19.4895 °C heated air and 25% limiting EGR. This point
+is not part of the regular 1 °C CSV grid.
+
+The 5 K margin is the owner's selected bulk-model target. These results are
+not a guarantee of zero local condensation or droplet impact, nor a validated
+controller interpolation between sampled ambient temperatures. Use full CSV
+precision when evaluating the numerical target; displayed rounding may put a
+setpoint slightly below the computed passing value.
 
 ### Equation references
 

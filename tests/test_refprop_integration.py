@@ -175,6 +175,43 @@ class RefpropIntegrationTests(unittest.TestCase):
             with self.subTest(rises=rises), self.assertRaises(ValueError):
                 self.sweep(rises)
 
+    def test_strategy_requirement_reaches_target_and_smaller_rise_fails(self):
+        from lp_egr_strategy1 import FIXED, minimum_preheat, PreheatUnattainable, fuel_temperature_c
+        for ambient, egr in [(-28, .25), (0, .1), (3.6, .1), (7.2, .1), (40, 0)]:
+            with self.subTest(ambient=ambient, egr=egr):
+                row = minimum_preheat(self.m, ambient, egr)
+                self.assertGreaterEqual(row['margin_c'], 5)
+                self.assertLess(row['margin_c']-5, 2e-7)
+                lower = self.m.sweep([row['preheat_c']-.001], ambient_c=ambient,
+                                     fuel_c=fuel_temperature_c(ambient),
+                                     egr_fraction=egr, **FIXED)[0]
+                self.assertLess(lower['margin_c'], 5)
+        cold = minimum_preheat(self.m, -28, .25)
+        self.assertAlmostEqual(cold['preheat_c'], 47.4598, delta=.001)
+        with self.assertRaises(PreheatUnattainable):
+            minimum_preheat(self.m, -28, .25, max_preheat_c=30)
+
+    def test_strategy_maximum_and_verification_cover_endpoints_and_interior(self):
+        from lp_egr_strategy1 import optimize_ambient, fuel_temperature_c
+        for ambient, location in [(-28, 'upper_bound'), (0, 'interior'), (40, 'lower_bound')]:
+            with self.subTest(ambient=ambient):
+                row, surface = optimize_ambient(self.m, ambient)
+                self.assertEqual(row['maximum_location'], location)
+                self.assertEqual(len(surface), 101)
+                self.assertEqual(row['fuel_c'], fuel_temperature_c(ambient))
+                self.assertTrue(all(r['fuel_c'] == row['fuel_c'] for r in surface))
+                self.assertGreaterEqual(row['verification_min_margin_c'], 5-2e-7)
+                self.assertGreaterEqual(row['required_preheat_c'], row['preheat_at_egr10_c'])
+                self.assertTrue(all(r['preheat_c'] <= row['required_preheat_c'] for r in surface))
+                self.assertAlmostEqual(row['mass_egr_g']/row['mass_total_g'], row['worst_egr_fraction'])
+
+    def test_strategy_preserves_upstream_condensation_error(self):
+        from unittest.mock import patch
+        from lp_egr_strategy1 import FIXED, minimum_preheat
+        with patch.dict(FIXED, {'egr_c': 20.}):
+            with self.assertRaisesRegex(ValueError, 'EGR already below dew point'):
+                minimum_preheat(self.m, 0, .1)
+
 
 if __name__ == '__main__':
     unittest.main()

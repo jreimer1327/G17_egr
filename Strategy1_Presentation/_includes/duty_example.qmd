@@ -1,0 +1,11 @@
+At −28 °C, the CSV gives `afr = 17.243452` and `heat_kj_per_kg_air = 47.652637`. Therefore:
+
+$$
+\dot m_a = 17.243452\times 0.02138717 = 0.36878859\;\mathrm{kg/s},
+$$
+
+$$
+\dot Q_h = 0.36878859\times 47.652637 = 17.5737\;\mathrm{kW}.
+$$
+
+Six engines simultaneously at that condition require approximately **105.44 kW thermal** delivered to fresh air.

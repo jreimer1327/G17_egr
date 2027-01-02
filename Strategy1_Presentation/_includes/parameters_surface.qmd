@@ -1,0 +1,5 @@
+| Surface-only parameters | Units | Description |
+|--------------------------------------|------------|--------------------------------------------------|
+| `egr_fraction` | Mass fraction | Requested EGR setting for this grid row. |
+| `strategy_preheat_c` | K | Ambient-only rise selected across EGR; constant across one ambient slice. |
+| `margin_at_strategy_c` | K | This EGR case's achieved margin using that strategy rise. |

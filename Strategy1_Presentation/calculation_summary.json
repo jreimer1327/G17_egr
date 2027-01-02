@@ -1,0 +1,70 @@
+{
+  "fuel_flow_kg_s": 0.02138716769938037,
+  "shaft_efficiency": 0.38691588785046727,
+  "peak_duty": {
+    "ambient_c": -28.0,
+    "fuel_c": 0.0,
+    "required_preheat_c": 47.459832206368446,
+    "air_c": 19.459832206368446,
+    "worst_egr_fraction": 0.25,
+    "fuel_input_lhv_kw": 1070.0,
+    "methane_lhv_kj_per_kg": 50030.0,
+    "shaft_power_kw": 414.0,
+    "engine_count": 6,
+    "fuel_flow_kg_s": 0.02138716769938037,
+    "afr": 17.243451535101947,
+    "fresh_air_flow_kg_s": 0.3687885896973632,
+    "heat_kj_per_kg_air": 47.65263736040367,
+    "heater_duty_kw_per_engine": 17.573748927503154,
+    "heater_duty_kw_six_engines": 105.44249356501892
+  },
+  "minimum_duty": {
+    "ambient_c": 33.0,
+    "fuel_c": 7.2,
+    "required_preheat_c": 7.219832018017769,
+    "air_c": 40.21983201801777,
+    "worst_egr_fraction": 0.0774462890625,
+    "fuel_input_lhv_kw": 1070.0,
+    "methane_lhv_kj_per_kg": 50030.0,
+    "shaft_power_kw": 414.0,
+    "engine_count": 6,
+    "fuel_flow_kg_s": 0.02138716769938037,
+    "afr": 17.91691835007302,
+    "fresh_air_flow_kg_s": 0.3831921374091171,
+    "heat_kj_per_kg_air": 7.495352929380399,
+    "heater_duty_kw_per_engine": 2.872160309644962,
+    "heater_duty_kw_six_engines": 17.232961857869775
+  },
+  "examples": {
+    "refprop_version": "10.0",
+    "air_water_x": 0.037616344691631415,
+    "afr": 17.65465374726317,
+    "wet_exhaust_water_x": 0.21732704854417012,
+    "cases": [
+      {
+        "egr_fraction": 0.0,
+        "air_moles": 9.919681539495828,
+        "egr_moles": 0.0,
+        "total_inlet_moles": 10.919681539495828,
+        "dew_point_c": 23.398700995594083,
+        "vapor_only_c": 23.067582307383418,
+        "margin_c": -0.33111868821066537
+      },
+      {
+        "egr_fraction": 0.2,
+        "air_moles": 9.919681539495828,
+        "egr_moles": 2.729920968672069,
+        "total_inlet_moles": 13.649602508167897,
+        "dew_point_c": 36.05702251407689,
+        "vapor_only_c": 35.39698992250488,
+        "margin_c": -0.660032591572012
+      }
+    ]
+  },
+  "sha256": {
+    "lp_egr_strategy1.csv": "d6991b9c4bae6322258841b38f33acc1932c248e7216e06842b5b4e4a07b38bb",
+    "lp_egr_strategy1_surface.csv": "0895d80469a0f277c65fe51d01a4aaac1a5d7d22145e5ff363fb2f8aa1ef284d",
+    "preheater_duty.csv": "ce4c9d8ac264d508c68500934eea25b0b18c0e6407f1e758175e10e90710b77e",
+    "stoichiometric_examples.csv": "29b75a8a11cc85216b93c495b2837f44612dcad0eec48e174c9b78c02560392d"
+  }
+}

@@ -1,0 +1,19 @@
+| Summary-only parameters | Units | Description |
+|--------------------------------------|------------|--------------------------------------------------|
+| `required_preheat_c` | K | Selected ambient-only rise covering the searched EGR range. |
+| `worst_egr_fraction`, `worst_egr_percent` | Fraction; % | EGR setting that determines the selected rise. |
+| `maximum_location` | Text | `lower_bound`, `upper_bound`, `interior`, or `verification_grid_adjustment`. |
+| `preheat_at_egr0_c`, `preheat_at_egr10_c`, `preheat_at_egr25_c` | K | Individually required rises at fixed 0%, 10%, 25% EGR. |
+| `optimizer_egr_fraction`, `optimizer_preheat_c` | Fraction; K | Search result before any small verification-grid adjustment. |
+| `derivative_k_per_egr_fraction`, `stationary_brackets` | K/fraction; count | Estimated slope at optimizer result and number of positive-to-negative derivative brackets searched. Boundary slopes need not be zero. |
+| `grid_minus_optimizer_preheat_c` | K | Largest verification-grid requirement minus optimizer requirement. |
+| `verification_min_margin_c`, `verification_min_margin_egr` | K; fraction | Least margin when the strategy is applied across the grid, and the EGR setting where it occurs. |
+| `target_margin_c` | K | Requested bulk margin, 5 K. |
+| `egr_fraction_tolerance`, `derivative_step_fraction`, `verification_egr_step` | Fraction | Search interval tolerance, derivative step and verification spacing: 1e-6, 0.001, 0.0025. |
+| `preheat_tolerance_c`, `verification_tolerance_c` | K | Inner rise tolerance (1e-7) and allowed grid/search discrepancy (5e-5). |
+| `max_preheat_c` | K | Optional equipment rise limit; blank means none supplied. |
+| `fuel_name`, `fuel_mole_fractions` | Text; JSON | Fuel identity and composition by mole. |
+| `rh`, `rh_basis` | Fraction; text | Ambient RH = 1.0 and reference = `water`. |
+| `egr_c` | °C | Specified incoming EGR temperature. |
+| `pressure_pa`, `egr_pa` | Pa absolute | Ambient and EGR pressures. |
+| `phase_correct`, `refprop_version` | Boolean; text | Liquid-correction setting (`False`) and property-library version. |
