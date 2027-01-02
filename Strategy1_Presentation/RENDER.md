@@ -3,7 +3,7 @@
 - `CPS_Proposed_Strategy_1.pdf`: rendered review report.
 - `CPS_Strategy1_Review_Package.zip`: PDF and external attachments together.
 - `CPS_Proposed_Strategy_1.qmd`: editable Quarto source.
-- `attachments/`: four numerical CSVs, checksum manifest and reader notes.
+- `attachments/`: six numerical CSVs, weather coverage JSON, checksum manifest and reader notes.
 - `assets/` and `_includes/`: figures and generated tables used by the source.
 - `calculation_summary.json`: numerical checks and report calculation results.
 
@@ -26,14 +26,17 @@ required. To render only the existing prepared source without recalculation:
 quarto render Strategy1_Presentation/CPS_Proposed_Strategy_1.qmd --to typst
 ```
 
-`prepare_report.py` copies the existing strategy CSVs and plots unchanged,
+`prepare_report.py` copies the existing strategy and weather CSVs and plots unchanged,
 calculates heater duty and the two composition examples, and extracts field
 definitions into the report includes. It checks the expected study inputs,
 composition closure and target margins. It does not rerun the full strategy
 optimization. The report's narrative and recorded-run statements describe this
 specific calculation and need review if the underlying study changes.
+The weather table and plot use the checked outputs from `weatherSummary1.py`;
+run that script first if those outputs need to be recreated. The heater
+concept proposes 18 kW per engine for review without changing model inputs.
 
-`package_report.py` verifies CSV checksums and bundles the rendered PDF with
+`package_report.py` verifies data-attachment checksums and bundles the rendered PDF with
 its attachments. All generated report outputs stay in this directory. The
 original `README.md` remains the presentation brief.
 

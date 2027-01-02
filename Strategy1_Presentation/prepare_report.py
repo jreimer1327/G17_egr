@@ -215,6 +215,22 @@ def main():
         shutil.copy2(ROOT/name,ATTACHMENTS/name)
     for name in ('lp_egr_strategy1.png','lp_egr_strategy1_surface.png'):
         shutil.copy2(ROOT/name,ASSETS/name)
+    # Preserve the separately checked weather summary and its provenance.
+    weather=read_csv(ROOT/'weatherSummary1.csv')
+    coverage=json.loads((ROOT/'weatherSummary1_coverage.json').read_text(encoding='utf-8'))
+    assert len(weather)==8 and coverage['complete_annual_periods']==20
+    assert coverage['included_hours']==175320 and coverage['excluded_observed_hours']==24
+    assert hashlib.sha256((ROOT/'weatherData'/'open-meteo-37.86N113.28W1585m.csv').read_bytes()).hexdigest()==coverage['source_sha256']
+    assert sum(int(r['total_hours_in_complete_years']) for r in weather)==coverage['included_hours']
+    for name in ('weatherSummary1.csv','weatherSummary1_annual.csv','weatherSummary1_coverage.json'):
+        shutil.copy2(ROOT/name,ATTACHMENTS/name)
+    shutil.copy2(ROOT/'weatherSummary1.png',ASSETS/'weatherSummary1.png')
+    include('weather_table.qmd',md_table(
+        ['Temperature bin (°C)','Average hours/year','Highest hours/year','Highest-count period'],
+        [[r['temperature_bin_c'],f"{float(r['average_yearly_hours']):,.2f}",
+          f"{int(r['worst_year_hours']):,}",
+          'All periods' if len(r['worst_year_periods'].split(';'))==20 else r['worst_year_periods']]
+         for r in weather]))
     selected=[r for r in rows if float(r['ambient_c']) in (-28,-20,0,20,30,40)]
     include('strategy_table.qmd',md_table(['Ambient (°C)','Fuel (°C)','Required rise (K)','Heated air (°C)','Limiting EGR (%)'],
         [[f"{float(r['ambient_c']):.0f}",f"{float(r['fuel_c']):.1f}",f"{float(r['required_preheat_c']):.4f}",
@@ -230,7 +246,8 @@ def main():
         table=doc[doc.index(start):doc.index(end)].strip()
         table=table.replace('|---|---|---|', '|--------------------------------------|------------|--------------------------------------------------|')
         include(f'parameters_{label}.qmd',table+'\n')
-    hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(ATTACHMENTS.glob('*.csv'))}
+    data_files=sorted(ATTACHMENTS.glob('*.csv'))+[ATTACHMENTS/'weatherSummary1_coverage.json']
+    hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in data_files}
     facts=dict(fuel_flow_kg_s=FUEL_INPUT_KW/METHANE_LHV_KJ_KG,
                shaft_efficiency=SHAFT_POWER_KW/FUEL_INPUT_KW,
                peak_duty=max(duties,key=lambda r:r['heater_duty_kw_per_engine']),

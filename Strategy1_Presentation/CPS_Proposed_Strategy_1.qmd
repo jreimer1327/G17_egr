@@ -39,6 +39,8 @@ This report presents a preliminary fresh-air preheat strategy and requests the V
 
 Across the −28 to 40 °C ambient grid, the largest required air-temperature rise is **47.46 K at −28 °C**, producing heated fresh air at **19.46 °C**. With the specified 1,070 kW LHV fuel input, preliminary sensible air-heater duty peaks at **17.57 kW per engine**, or **105.44 kW for six engines** at that condition. These are heat delivered to the fresh air, before equipment losses or design allowances.
 
+CPS proposes evaluating a blend door selecting cool fresh air or air warmed around the engine block, followed by an **18 kW electric grid heater per engine**. Recovered heat would be used first, with electric heat supplying the remaining demand. Historical temperature exposure and this preliminary arrangement are presented with the heater-duty results.
+
 The result is a proposed steady operating guideline for review. The 5 K margin is a selected calculation target, not an established compressor-durability criterion. Startup, wet EGR entering the mixer, local cold surfaces and droplet transport require additional assessment. Volvo's EGR operating maps, sensor information and cold-start guidance are central to that review.
 
 **Review requested:** confirm the operating assumptions, identify necessary changes to the margin and control strategy, and provide the engine-specific information in the next section. Numerical CSV attachments and complete field definitions accompany this report.
@@ -74,6 +76,7 @@ Please provide:
 4. The same information for a stopped engine with a **38 °C block maintained by a jacket-water heater**.
 5. The coldest EGR gas outlet temperature permitted by the ECU during startup/warm-up, the measurement or estimate used, and the action taken below that limit.
 6. Recommended changes to CPS's proposed intake-air preheat strategy during warm-up, including heater sequencing, EGR restrictions, load limits and transition to normal operation.
+7. The earliest stage after starting at which the engine can support an **18 kW electrical heater load per generator**, including allowable load steps and effects on other available power. CPS will coordinate alternator and electrical-supply capability; no pre-start power source is assumed here.
 
 The 83 °C EGR assumption in this report applies to warmed-up operation. It does not answer these startup questions. Please identify any conditions under which liquid can reach the compressor despite acceptable bulk mixed temperature.
 
@@ -101,7 +104,7 @@ The EGR branch retains all exhaust water as vapor. The model gives no credit for
 
 Using the CPS system model, CPS has devised a simple target pre-heat strategy to protect the compressor from errosion caused by droplet impact for steady operation.  In general, this concept simply proposes to supply adaquate sensible heat addation to the fresh air supply to acheive a final mixture of EGR, fuel, and pre-heated air at a temperature that is above the final mixture dew point.  Local droplet formation due to factors such as uneven initial mixing and mixing wall heat transfer are possible concerns even if the calculated final mixture temperature is above the dew point.  Therefore, the target final mixture temperatue is elevated above the dew point by a margin of $5^\circ\mathrm C$.  CPS has not independently validated that this proposed margin is sufficent.
 
-The physical heating mechanism or control of such mechanism is not presented herein.  This strategy is proposed for review and initial heating mechanism sizing.  Generally, the approach taken is to assume what is beleived to be conservative values for unknown parameters as to not underestimate the pre-heating required.  It is possible that this strategy presented herein is overly conservative, however, the requested information from Volvo is required for a more detailed assesment.
+The thermodynamic strategy provides the target for initial heating-system sizing. A preliminary waste-heat/electric arrangement is proposed in the heater-duty section; detailed hardware and control design remain to be developed. Generally, the approach taken is to assume what is believed to be conservative values for unknown parameters so as not to underestimate the preheating required. This strategy may be overly conservative; the requested information from Volvo is needed for a more detailed assessment.
 
 ## Operating Basis and Assumptions
 
@@ -131,8 +134,6 @@ Fuel arrives through underground piping, with some piping exposed in the enclosu
 
 The EGR cooler uses engine jacket water, with thermostat cracking at 82 °C. CPS selects 83 °C gas temperature as a conservative warmed-up assumption on that basis. It is not a supplied measurement of EGR outlet temperature or a guarantee that the coolant circuit maintains that temperature during all operating conditions.
 
-Pure methane and saturated ambient air are selected screening assumptions. Actual fuel composition, off-stoichiometric operation and conditions outside the stated pressure, EGR and temperature bounds require separate evaluation.
-
 {{< pagebreak >}}
 
 ## Results and interpretation
@@ -152,6 +153,8 @@ The completed run has 16 upper-bound maxima, 52 interior maxima and one lower-bo
 ![Individually required preheat over ambient temperature and EGR fraction. The white curve marks the maximizing EGR. Color shows each point's own minimum rise, not the ambient-only strategy applied everywhere.](assets/lp_egr_strategy1_surface.png){#fig-surface width=100%}
 
 ## Application limits
+
+Pure methane and saturated ambient air are selected screening assumptions. Actual fuel composition, off-stoichiometric operation and conditions outside the stated pressure, EGR and temperature bounds require separate evaluation.
 
 This strategy addresses the **bulk thermodynamic tendency to condense** when initially gaseous streams mix. It does not resolve local mixing gradients, cold walls, icing, fog entering with fresh air, existing liquid in the EGR path, droplet size, transport or impact at the compressor wheel. A positive bulk margin alone cannot establish compressor durability or diagnose the reported erosion.
 
@@ -196,6 +199,42 @@ The six-engine figure assumes all six engines simultaneously operate at this fue
 ![Preliminary air-heater duty for the selected strategy. Left axis: one engine; right axis: six engines at the same operating condition.](assets/preheater_duty.png){#fig-duty width=100%}
 
 The maximum in the evaluated grid is **17.574 kW per engine at −28 °C**; the minimum is **2.872 kW per engine at 33 °C**. The warm-end rise in duty follows the remaining preheat needed for saturated air mixed with cooler fuel. Review Volvo's EGR-versus-load/flow information before final heater sizing and assess startup duty separately.
+
+{{< pagebreak >}}
+
+## Historical Temperature Exposure
+
+The supplied Open-Meteo hourly record provides background for selecting the balance between recovered heat and electric supplementation. The comparison uses **20 complete annual periods running December 22 through December 21**, from December 22, 2006 through December 21, 2026. Each hourly temperature is assigned to one bin; averages include years with zero hours in that bin, and the highest count is selected independently for each bin.
+
+{{< include _includes/weather_table.qmd >}}
+
+![Annual temperature-bin exposure. Period labels such as 2012/13 mean December 22, 2012 through December 21, 2013. Each bin can have a different highest-count period.](assets/weatherSummary1.png){#fig-weather width=100%}
+
+**98.20% of included hours are at or above −10 °C**, with an average of **158.1 hours per year below −10 °C**. The coldest period by this threshold, 2012/13, has **582 hours below −10 °C**. These are weather-exposure hours; they represent operating exposure only if operation is continuous. The bin maxima do not describe a single worst year and should not be summed as annual hours.
+
+The comparison includes 175,320 hours, retaining leap-day hours. The input has no duplicate or missing hourly timestamps and no missing temperature values; its range is −27.1 to 39.1 °C. The final 24 recorded hours, on December 22, 2026, are excluded as an incomplete new annual period. Timestamps are used as exported, without timezone conversion. The weather attachments retain period counts and coverage details. Temperature-bin hours alone do not determine annual electric-heater energy: recovered heat and engine operation also matter.
+
+{{< pagebreak >}}
+
+## Proposed Waste-Heat / Electric Heater Arrangement
+
+CPS proposes an intake arrangement that preferentially uses heat recovered from around the engine block, with an electric grid heater providing the remaining heat demand. Simple ducting would supply two fresh-air paths to a blend door: a cool ambient-air path and a path warmed by engine-block heat. Both paths are assumed to retain the original ambient water content.
+
+**Flow arrangement:** cool or engine-warmed fresh air → blend door → **18 kW electric grid heater per engine** → heated fresh-air state B → fuel/EGR mixing → compressor inlet. The proposed electric heater is in the fresh-air stream, upstream of fuel and EGR addition.
+
+The conceptual control sequence is to select or blend the available warm air toward the Strategy 1 heated-air target, then modulate electric heat to make up the remaining shortfall. The fresh-air temperature after the electric heater would provide feedback. This uses the same total sensible-air-heating requirement calculated above; splitting the heat between recovered and electric sources does not change that requirement. Detailed control settings are outside this proposal.
+
+| Reference condition | Per-engine heat delivered to fresh air |
+|-------------------------|---------------------------------------------------------------------------|
+| −10 °C ambient | **11.40 kW**; required heated-air temperature **20.69 °C**. This is a preliminary recovery-capacity objective. |
+| −28 °C ambient | **17.57 kW** total requirement. If recovery still delivers 11.40 kW, approximately **6.17 kW** remains for electric supplementation. |
+| No recovered heat | The electric heater could supply the full demand if its delivered heat and available electrical supply are sufficient. |
+
+The historical exposure supports investigating recovery of approximately 11–12 kW per engine: 98.20% of recorded hours are at least −10 °C, and the modeled duty over that warmer range is no greater than 11.40 kW at the specified operating point. **This is a recovery objective, not demonstrated block-convection capacity.** CPS needs to confirm heat delivered to the intake air across load, enclosure airflow and ambient conditions. Reducing generator-supplied heater electricity would preserve more output for the external load; no annual energy-saving estimate is claimed here.
+
+The proposed **18 kW electrical rating is preliminary**. It is only about 0.43 kW above the calculated 17.57 kW peak thermal requirement before losses and allowances. Delivered heat, voltage tolerance, duct/element losses, intake restriction and control allowance must therefore be checked before final selection. Six heaters at their full proposed rating would draw 108 kW in total.
+
+The heater may also assist startup and warm-up, subject to Volvo confirming when the engine can support the load and CPS confirming generator electrical capability. Availability before generator output is established is not assumed. This report requests that confirmation without developing a startup sequence or claiming that the steady 83 °C EGR case establishes startup heating demand.
 
 {{< pagebreak >}}
 
@@ -333,6 +372,8 @@ All molar amounts in both tables are mol per mol of **fresh** fuel; percentages 
 
 Both zero-preheat examples have a slightly negative all-vapor margin. Their tabulated inlet mixtures are the **initial, all-vapor bookkeeping composition before condensation**. A phase-corrected temperature and liquid amount are not calculated here. These examples illustrate why even initially gaseous incoming streams need a mixing calculation and why a passing preheat setpoint must be calculated separately.
 
+{{< pagebreak >}}
+
 # Deliverable Attachments
 
 The following files are supplied separately in the `attachments` directory and should accompany this PDF. The two strategy CSVs retain the calculation's full stored precision. The duty and composition CSVs are additional calculations for this report.
@@ -343,7 +384,10 @@ The following files are supplied separately in the `attachments` directory and s
 | `lp_egr_strategy1_surface.csv` | 6,969 | Individual minimum preheat at each ambient/EGR verification point and margin when the selected strategy is applied. |
 | `preheater_duty.csv` | 69 | Fuel flow, moist-air flow and sensible air-heater duty at the stated 1,070 kW fuel input. |
 | `stoichiometric_examples.csv` | 12 | Six species for each of the zero- and 20%-EGR examples, with inlet, net exhaust and gross exhaust molar amounts. |
-| `SHA256SUMS.txt` | 4 entries | SHA-256 checksums for the four CSV attachments, identifying the files accompanying this report. |
+| `weatherSummary1.csv` | 8 | Temperature-bin averages, highest annual counts and tied highest-count periods. |
+| `weatherSummary1_annual.csv` | 21 | Counts for 20 complete annual periods and the final excluded partial period. |
+| `weatherSummary1_coverage.json` | 1 audit | Source metadata/checksum, timestamps, coverage checks and excluded-period details. |
+| `SHA256SUMS.txt` | 7 entries | SHA-256 checksums for the six CSVs and weather coverage JSON. |
 
 The figures are embedded in the PDF. The field reference that follows describes every CSV column. Temperature differences retain the source column suffix `_c` but have units K; absolute temperatures are °C. Mass fractions and mole fractions use the 0–1 scale unless a column explicitly states percent.
 
@@ -408,4 +452,43 @@ In the summary CSV, mixer properties describe the **limiting EGR case at the sel
 | `net_exhaust_mol` | mol/mol fresh fuel | Species amount in products attributable to fresh air and fresh fuel. |
 | `wet_exhaust_mole_percent` | mol % | Normalized undiluted wet exhaust composition, also the EGR composition. |
 | `gross_engine_exhaust_mol` | mol/mol fresh fuel | Net exhaust species amount plus its recirculated amount. |
+
+{{< pagebreak >}}
+
+## Weather-Summary Fields
+
+`weatherSummary1.csv` describes counts over complete December 22–December 21 periods. Temperature-bin boundaries are lower-inclusive and upper-exclusive. No normalization to an 8,760-hour year is applied.
+
+| Column | Units | Meaning |
+|--------------------------------------|------------|--------------------------------------------------|
+| `temperature_bin_c` | °C interval | Human-readable temperature-bin label. |
+| `lower_bound_c`, `upper_bound_exclusive_c` | °C | Inclusive lower and exclusive upper boundaries; blank means unbounded. |
+| `complete_years` | Count | Number of complete annual periods used for both statistics: 20. |
+| `average_yearly_hours` | h/year | Arithmetic mean of bin hours, including zero-count years. |
+| `worst_year_hours` | h/year | Highest count in this bin among complete periods. |
+| `worst_year_periods` | Period labels | All tied highest-count periods, separated by semicolons. |
+| `total_hours_in_complete_years` | h | Sum of this bin's hours across the 20 included periods. |
+
+## Annual Weather-Count Fields
+
+`weatherSummary1_annual.csv` retains all represented periods. Only rows with `included_in_statistics = True` enter the plotted statistics. An excluded period's recorded hours are retained, not counted as zero exposure.
+
+| Column | Units | Meaning |
+|--------------------------------------|------------|--------------------------------------------------|
+| `period` | Text | Annual start/end-year label; e.g. 2012/13. |
+| `period_start`, `period_end_exclusive` | Timestamp | December 22 at 00:00 in consecutive years; timestamps as exported. |
+| `expected_hours` | h | Full annual duration: 8,760 or 8,784 hours. |
+| `observed_hours` | h | Number of valid recorded hourly temperatures in the period. |
+| `missing_hours` | h | Expected minus observed; includes hours beyond the supplied file in a partial boundary period. |
+| `included_in_statistics` | Boolean | True only for complete annual periods. |
+| `hours_below_minus20` | h | Temperature below −20 °C. |
+| `hours_minus20_to_minus10` | h | −20 ≤ temperature < −10 °C. |
+| `hours_minus10_to_0` | h | −10 ≤ temperature < 0 °C. |
+| `hours_0_to_10` | h | 0 ≤ temperature < 10 °C. |
+| `hours_10_to_20` | h | 10 ≤ temperature < 20 °C. |
+| `hours_20_to_30` | h | 20 ≤ temperature < 30 °C. |
+| `hours_30_to_40` | h | 30 ≤ temperature < 40 °C. |
+| `hours_40_or_above` | h | Temperature at or above 40 °C. |
+
+The coverage JSON records source identity and metadata, first/last timestamps, record count, duplicates, invalid temperatures, gaps within the observed span, leap-day hours, extrema, included/excluded hours and excluded-period rows. It distinguishes internal gaps from incomplete boundary periods. It is a temperature-coverage audit; RH, pressure, the original API request and provider/model provenance are outside that audit.
 

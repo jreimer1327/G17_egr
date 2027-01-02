@@ -7,16 +7,18 @@ from zipfile import ZipFile, ZIP_DEFLATED
 def main():
     folder = Path(__file__).resolve().parent
     attachments = folder / 'attachments'
+    data_paths = []
     for line in (attachments / 'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines():
         expected, name = line.split('  ', 1)
         actual = hashlib.sha256((attachments / name).read_bytes()).hexdigest()
         if actual != expected:
             raise ValueError(f'Attachment checksum mismatch: {name}')
+        data_paths.append(attachments / name)
     pdf = folder / 'CPS_Proposed_Strategy_1.pdf'
     if not pdf.read_bytes().startswith(b'%PDF-'):
         raise ValueError('Render the PDF before packaging')
     paths = [pdf, attachments/'README.md', attachments/'SHA256SUMS.txt']
-    paths += sorted(attachments.glob('*.csv'))
+    paths += data_paths
     destination = folder / 'CPS_Strategy1_Review_Package.zip'
     with ZipFile(destination, 'w', compression=ZIP_DEFLATED) as package:
         for path in paths:
